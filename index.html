@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> ক্রিকেট স্কোরবোর্ড - ২ ইনিংস</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            margin: 0;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .scoreboard {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 850px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .scoreboard::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #f39c12, #e74c3c, #9b59b6, #3498db, #27ae60);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a2e;
+            margin-bottom: 5px;
+            font-size: 26px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .match-info {
+            text-align: center;
+            color: #e74c3c;
+            font-size: 16px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .innings-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .innings-btn {
+            padding: 12px 32px;
+            font-size: 16px;
+            border: 2px solid transparent;
+            border-radius: 50px;
+            cursor: pointer;
+            background: #dfe6e9;
+            color: #636e72;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .innings-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .innings-btn.active {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.4);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .innings-btn:first-child.active {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .team-section {
+            margin-bottom: 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-section::after {
+            content: '🏏';
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 60px;
+            opacity: 0.15;
+        }
+
+        .team-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 10px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .score {
+            font-size: 56px;
+            font-weight: 900;
+            color: #f1c40f;
+            text-align: center;
+            margin: 5px 0;
+            text-shadow: 0 2px 10px rgba(241, 196, 15, 0.3);
+        }
+
+        .overs {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.6);
+            text-align: center;
+        }
+
+        .both-innings-score {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            border-radius: 12px;
+            color: white;
+        }
+
+        .innings-score-box {
+            text-align: center;
+            flex: 1;
+            padding: 5px;
+        }
+
+        .innings-score-box .label {
+            font-size: 13px;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .innings-score-box .value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #f1c40f;
+            margin-top: 5px;
+        }
+
+        .players-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #fff;
+            border-radius: 12px;
+            border: 2px solid #eee;
+            transition: border-color 0.3s;
+        }
+
+        .players-section:hover {
+            border-color: #3498db;
+        }
+
+        .players-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            padding: 12px 15px;
+            background: linear-gradient(135deg, #f1f8ff, #e8f4fd);
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .players-header:hover {
+            background: linear-gradient(135deg, #e8f4fd, #d6eaf8);
+        }
+
+        .players-header h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+
+        .players-content {
+            display: none;
+        }
+
+        .players-content.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .player-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .player-input input,
+        .player-input select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            outline: none;
+        }
+
+        .player-input input:focus,
+        .player-input select:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+
+        .player-input input {
+            flex: 2;
+            min-width: 150px;
+        }
+
+        .player-input select {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .player-input button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            flex: 0.5;
+            min-width: 100px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .player-input button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.4);
+        }
+
+        .players-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .players-table th {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .players-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .players-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .delete-player {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .delete-player:hover {
+            transform: scale(1.1);
+        }
+
+        .active-batsman {
+            background: linear-gradient(90deg, #d4edda, #c3e6cb) !important;
+            font-weight: bold;
+        }
+
+        .active-bowler {
+            background: linear-gradient(90deg, #fff3cd, #ffeeba) !important;
+            font-weight: bold;
+        }
+
+        .player-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 15px;
+            gap: 10px;
+        }
+
+        .stats-box {
+            text-align: center;
+            padding: 15px 10px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            flex: 1;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .stats-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-color: #3498db;
+        }
+
+        .stats-box h4 {
+            margin: 5px 0;
+            color: #2c3e50;
+            font-size: 13px;
+        }
+
+        .stats-box .number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #27ae60;
+            margin: 5px 0;
+        }
+
+        .stats-box div:last-child {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 14px 20px;
+            font-size: 14px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .add-run {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .add-run:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .wicket {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .wicket:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        .reset {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .reset:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(149, 165, 166, 0.4);
+        }
+
+        .special {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .special:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(243, 156, 18, 0.4);
+        }
+
+        .next-innings {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+
+        .next-innings:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(155, 89, 182, 0.4);
+        }
+
+        .ball-status {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 16px;
+            color: #2c3e50;
+            font-weight: bold;
+            padding: 12px;
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            border-radius: 10px;
+        }
+
+        .arrow {
+            font-size: 18px;
+            transition: transform 0.3s;
+            display: inline-block;
+        }
+
+        .arrow.rotate {
+            transform: rotate(180deg);
+        }
+
+        .animation-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+            animation: zoomPop 0.6s ease-out forwards;
+        }
+
+        .animation-text {
+            font-size: 130px;
+            font-weight: 900;
+            color: rgba(255, 215, 0, 0.95);
+            text-shadow: 0 0 30px orange, 0 0 60px red, 0 0 90px #ff6600;
+            transform: scale(0);
+            animation: textPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes textPop {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.3) rotate(5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 0; }
+        }
+
+        @keyframes zoomPop {
+            0% { background: rgba(255, 255, 255, 0); }
+            30% { background: rgba(255, 255, 0, 0.15); }
+            100% { background: rgba(255, 255, 255, 0); }
+        }
+
+        .instructions {
+            margin-top: 20px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #e8f8f5, #d1f2eb);
+            border-radius: 12px;
+            font-size: 14px;
+            border-left: 4px solid #27ae60;
+            line-height: 1.8;
+        }
+
+        .instructions strong {
+            color: #27ae60;
+        }
+
+        .target-info {
+            text-align: center;
+            padding: 10px;
+            background: linear-gradient(135deg, #fdcb6e, #f39c12);
+            border-radius: 10px;
+            margin: 10px 0;
+            font-weight: bold;
+            color: #2c3e50;
+            display: none;
+        }
+
+        .target-info.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .scoreboard { padding: 15px; }
+            h1 { font-size: 20px; }
+            .score { font-size: 42px; }
+            .animation-text { font-size: 80px; }
+            .player-stats { flex-direction: column; }
+            .stats-box { margin-bottom: 8px; }
+            .button-group { grid-template-columns: repeat(2, 1fr); }
+            .innings-btn { padding: 10px 20px; font-size: 14px; }
+            .both-innings-score { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="scoreboard" id="scoreboard">
+        <h1>🏏 MOHISHMARA FRIENDS CLUB</h1>
+        <div class="match-info">CRICKET MATCH</div>
+
+        <div class="innings-toggle">
+            <button class="innings-btn active" id="innings1Btn" onclick="switchInnings(1)">১ম ইনিংস</button>
+            <button class="innings-btn" id="innings2Btn" onclick="switchInnings(2)">২য় ইনিংস</button>
+        </div>
+
+        <div class="both-innings-score">
+            <div class="innings-score-box">
+                <div class="label">১ম ইনিংস</div>
+                <div class="value" id="firstInningsScore">০/০</div>
+            </div>
+            <div class="innings-score-box">
+                <div class="label">২য় ইনিংস</div>
+                <div class="value" id="secondInningsScore">০/০</div>
+            </div>
+        </div>
+
+        <div class="target-info" id="targetInfo"></div>
+
+        <div class="team-section">
+            <div class="team-name" id="currentTeamName">JOY BANGLA - ১ম ইনিংস</div>
+            <div class="score" id="bdScore">0/0</div>
+            <div class="overs" id="bdOvers">০.০ ওভার</div>
+        </div>
+
+        <div class="ball-status" id="ballCount">
+            বল: ০/৬ | বাকি ওভার: ১২
+        </div>
+
+        <div class="players-section">
+            <div class="players-header" onclick="togglePlayers()">
+                <h3>👥 প্লেয়ার লিস্ট</h3>
+                <span class="arrow" id="playerArrow">▼</span>
+            </div>
+
+            <div class="players-content" id="playersContent">
+                <div class="player-input">
+                    <input type="text" id="playerName" placeholder="প্লেয়ারের নাম">
+                    <select id="playerType">
+                        <option value="batsman">ব্যাটসম্যান</option>
+                        <option value="bowler">বোলার</option>
+                        <option value="allrounder">অলরাউন্ডার</option>
+                    </select>
+                    <button onclick="addPlayer()">যোগ করুন</button>
+                </div>
+
+                <h4>🏏 ব্যাটসম্যান</h4>
+                <table class="players-table" id="batsmenTable">
+                    <thead>
+                        <tr>
+                            <th>নাম</th>
+                            <th>রান</th>
+                            <th>বল</th>
+                            <th>৪</th>
+                            <th>৬</th>
+                            <th>SR</th>
+                            <th>🗑️</th>
+                        </tr>
+                    </thead>
+                    <tbody id="batsmenBody">
+                        <tr>
+                            <td colspan="7">কোন ব্যাটসম্যান যোগ করা হয়নি</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>🎯 বোলার</h4>
+                <table class="players-table" id="bowlersTable">
+                    <thead>
+                        <tr>
+                            <th>নাম</th>
+                            <th>ওভার</th>
+                            <th>রান</th>
+                            <th>উইকেট</th>
+                            <th>মেডেন</th>
+                            <th>ইকো</th>
+                            <th>🗑️</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bowlersBody">
+                        <tr>
+                            <td colspan="7">কোন বোলার যোগ করা হয়নি</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="player-stats">
+            <div class="stats-box" id="strikerBox" onclick="setActive('striker')">
+                <h4>🎯 স্ট্রাইকার</h4>
+                <div class="number" id="strikerName">-</div>
+                <div id="strikerStats">০ (০ বল)</div>
+            </div>
+            <div class="stats-box" id="nonStrikerBox" onclick="setActive('nonStriker')">
+                <h4>🤝 নন-স্ট্রাইকার</h4>
+                <div class="number" id="nonStrikerName">-</div>
+                <div id="nonStrikerStats">০ (০ বল)</div>
+            </div>
+            <div class="stats-box" id="bowlerBox" onclick="setActive('bowler')">
+                <h4>🎪 বোলার</h4>
+                <div class="number" id="bowlerName">-</div>
+                <div id="bowlerStats">০-০ (০ ওভার)</div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="add-run" onclick="addRun(1)">➕ ১ রান</button>
+            <button class="add-run" onclick="addRun(2)">➕ ২ রান</button>
+            <button class="add-run" onclick="addRun(3)">➕ ৩ রান</button>
+            <button class="add-run" onclick="addRun(4)">➕ ৪ রান</button>
+            <button class="add-run" onclick="addRun(6)">➕ ৬ রান</button>
+            <button class="wicket" onclick="addWicket()">⚡ উইকেট</button>
+            <button class="special" onclick="addWide()">📏 ওয়াইড</button>
+            <button class="special" onclick="addNoBall()">🚫 নো বল</button>
+            <button class="reset" onclick="resetOver()">🔄 ওভার শেষ</button>
+            <button class="next-innings" onclick="startNextInnings()">⏭️ পরবর্তী ইনিংস</button>
+            <button class="reset" onclick="resetMatch()">🔄 নতুন ম্যাচ</button>
+        </div>
+
+        <div class="instructions">
+            <strong>📝 কিভাবে ব্যবহার করবেন:</strong><br>
+            1. প্রথমে প্লেয়ার যোগ করুন<br>
+            2. স্ট্রাইকার / নন-স্ট্রাইকার / বোলার সিলেক্ট করুন (বক্সে ক্লিক করে)<br>
+            3. তারপর রান / উইকেট বাটন ব্যবহার করুন<br>
+            4. প্রথম ইনিংস শেষে "পরবর্তী ইনিংস" বাটনে ক্লিক করুন<br>
+            <strong>✨ ২ ইনিংসের ম্যাচ সাপোর্ট!</strong>
+        </div>
+    </div>
+
+    <script>
+        let currentInnings = 1;
+        let totalOvers = 12;
+
+        let match = {
+            innings1: {
+                runs: 0,
+                wickets: 0,
+                balls: 0,
+                overs: 0,
+                players: { batsmen: [], bowlers: [] },
+                activePlayers: { striker: null, nonStriker: null, bowler: null }
+            },
+            innings2: {
+                runs: 0,
+                wickets: 0,
+                balls: 0,
+                overs: 0,
+                players: { batsmen: [], bowlers: [] },
+                activePlayers: { striker: null, nonStriker: null, bowler: null }
+            }
+        };
+
+        function getCurrentInningsData() {
+            return currentInnings === 1 ? match.innings1 : match.innings2;
+        }
+
+        function addPlayer() {
+            let name = document.getElementById('playerName').value;
+            let type = document.getElementById('playerType').value;
+            let current = getCurrentInningsData();
+
+            if (name.trim() === '') {
+                alert('প্লেয়ারের নাম দিন!');
+                return;
+            }
+
+            if (type === 'batsman' || type === 'allrounder') {
+                current.players.batsmen.push({
+                    id: Date.now() + Math.random(),
+                    name: name,
+                    runs: 0,
+                    balls: 0,
+                    fours: 0,
+                    sixes: 0,
+                    isActive: false
+                });
+            }
+
+            if (type === 'bowler' || type === 'allrounder') {
+                current.players.bowlers.push({
+                    id: Date.now() + Math.random(),
+                    name: name,
+                    overs: 0,
+                    runs: 0,
+                    wickets: 0,
+                    maidens: 0,
+                    balls: 0,
+                    isActive: false
+                });
+            }
+
+            document.getElementById('playerName').value = '';
+            updatePlayerDisplay();
+        }
+
+        function updatePlayerDisplay() {
+            let current = getCurrentInningsData();
+
+            let batsmenBody = document.getElementById('batsmenBody');
+            if (current.players.batsmen.length === 0) {
+                batsmenBody.innerHTML = '<tr><td colspan="7">��োন ব্যাটসম্যান যোগ করা হয়ন��</td></tr>';
+            } else {
+                batsmenBody.innerHTML = current.players.batsmen.map(function(player) {
+                    let strikeRate = player.balls > 0 ? ((player.runs / player.balls) * 100).toFixed(2) : '0.00';
+                    let isActive = (current.activePlayers.striker && current.activePlayers.striker.id === player.id) ||
+                                   (current.activePlayers.nonStriker && current.activePlayers.nonStriker.id === player.id);
+                    return '<tr class="' + (isActive ? 'active-batsman' : '') + '">' +
+                        '<td>' + player.name + '</td>' +
+                        '<td>' + player.runs + '</td>' +
+                        '<td>' + player.balls + '</td>' +
+                        '<td>' + player.fours + '</td>' +
+                        '<td>' + player.sixes + '</td>' +
+                        '<td>' + strikeRate + '</td>' +
+                        '<td><button class="delete-player" onclick="deletePlayer(\'batsman\', ' + player.id + ')">🗑️</button></td>' +
+                        '</tr>';
+                }).join('');
+            }
+
+            let bowlersBody = document.getElementById('bowlersBody');
+            if (current.players.bowlers.length === 0) {
+                bowlersBody.innerHTML = '<tr><td colspan="7">কোন বোলার ��োগ করা হয়��ি</td></tr>';
+            } else {
+                bowlersBody.innerHTML = current.players.bowlers.map(function(player) {
+                    let oversDisplay = Math.floor(player.balls / 6) + '.' + (player.balls % 6);
+                    let economy = player.balls > 0 ? ((player.runs / player.balls) * 6).toFixed(2) : '0.00';
+                    let isActive = current.activePlayers.bowler && current.activePlayers.bowler.id === player.id;
+                    return '<tr class="' + (isActive ? 'active-bowler' : '') + '">' +
+                        '<td>' + player.name + '</td>' +
+                        '<td>' + oversDisplay + '</td>' +
+                        '<td>' + player.runs + '</td>' +
+                        '<td>' + player.wickets + '</td>' +
+                        '<td>' + player.maidens + '</td>' +
+                        '<td>' + economy + '</td>' +
+                        '<td><button class="delete-player" onclick="deletePlayer(\'bowler\', ' + player.id + ')">🗑️</button></td>' +
+                        '</tr>';
+                }).join('');
+            }
+
+            updateActivePlayerDisplay();
+        }
+
+        function setActive(type) {
+            let current = getCurrentInningsData();
+
+            if (type === 'striker' || type === 'nonStriker') {
+                if (current.players.batsmen.length === 0) {
+                    alert('প্রথমে ব্যাটসম্যান যোগ করুন!');
+                    return;
+                }
+                let names = current.players.batsmen.map(function(p, i) { return (i + 1) + '. ' + p.name; }).join('\n');
+                let label = type === 'striker' ? 'স্ট্রাইকার' : 'নন-স্ট্রাইকার';
+                let index = prompt(label + ' নির্বাচন করুন (১-' + current.players.batsmen.length + '):\n' + names);
+                if (index) {
+                    let playerIndex = parseInt(index) - 1;
+                    if (playerIndex >= 0 && playerIndex < current.players.batsmen.length) {
+                        current.activePlayers[type] = current.players.batsmen[playerIndex];
+                    }
+                }
+            } else if (type === 'bowler') {
+                if (current.players.bowlers.length === 0) {
+                    alert('প্রথমে বোলার যোগ করু��!');
+                    return;
+                }
+                let names = current.players.bowlers.map(function(p, i) { return (i + 1) + '. ' + p.name; }).join('\n');
+                let index = prompt('বোলার নির্বাচন করুন (১-' + current.players.bowlers.length + '):\n' + names);
+                if (index) {
+                    let playerIndex = parseInt(index) - 1;
+                    if (playerIndex >= 0 && playerIndex < current.players.bowlers.length) {
+                        current.activePlayers[type] = current.players.bowlers[playerIndex];
+                    }
+                }
+            }
+            updatePlayerDisplay();
+        }
+
+        function updateActivePlayerDisplay() {
+            let current = getCurrentInningsData();
+
+            document.getElementById('strikerName').innerHTML = current.activePlayers.striker ? current.activePlayers.striker.name : '-';
+            document.getElementById('nonStrikerName').innerHTML = current.activePlayers.nonStriker ? current.activePlayers.nonStriker.name : '-';
+            document.getElementById('bowlerName').innerHTML = current.activePlayers.bowler ? current.activePlayers.bowler.name : '-';
+
+            if (current.activePlayers.striker) {
+                document.getElementById('strikerStats').innerHTML = current.activePlayers.striker.runs + ' (' + current.activePlayers.striker.balls + ' বল)';
+            } else {
+                document.getElementById('strikerStats').innerHTML = '০ (০ বল)';
+            }
+
+            if (current.activePlayers.nonStriker) {
+                document.getElementById('nonStrikerStats').innerHTML = current.activePlayers.nonStriker.runs + ' (' + current.activePlayers.nonStriker.balls + ' বল)';
+            } else {
+                document.getElementById('nonStrikerStats').innerHTML = '০ (০ বল)';
+            }
+
+            if (current.activePlayers.bowler) {
+                let oversDisplay = Math.floor(current.activePlayers.bowler.balls / 6) + '.' + (current.activePlayers.bowler.balls % 6);
+                document.getElementById('bowlerStats').innerHTML = current.activePlayers.bowler.runs + '-' + current.activePlayers.bowler.wickets + ' (' + oversDisplay + ' ওভার)';
+            } else {
+                document.getElementById('bowlerStats').innerHTML = '০-০ (০ ওভার)';
+            }
+        }
+
+        function deletePlayer(type, id) {
+            let current = getCurrentInningsData();
+
+            if (type === 'batsman') {
+                current.players.batsmen = current.players.batsmen.filter(function(p) { return p.id !== id; });
+                if (current.activePlayers.striker && current.activePlayers.striker.id === id) current.activePlayers.striker = null;
+                if (current.activePlayers.nonStriker && current.activePlayers.nonStriker.id === id) current.activePlayers.nonStriker = null;
+            } else {
+                current.players.bowlers = current.players.bowlers.filter(function(p) { return p.id !== id; });
+                if (current.activePlayers.bowler && current.activePlayers.bowler.id === id) current.activePlayers.bowler = null;
+            }
+            updatePlayerDisplay();
+        }
+
+        function showBoundaryAnimation(run) {
+            let board = document.getElementById('scoreboard');
+            let oldOverlay = document.querySelector('.animation-overlay');
+            if (oldOverlay) oldOverlay.remove();
+
+            let overlay = document.createElement('div');
+            overlay.className = 'animation-overlay';
+
+            let text = document.createElement('div');
+            text.className = 'animation-text';
+            text.textContent = run === 4 ? 'FOUR!' : 'SIX!';
+
+            overlay.appendChild(text);
+            board.appendChild(overlay);
+
+            setTimeout(function() {
+                if (overlay.parentNode) overlay.remove();
+            }, 600);
+        }
+
+        function addRun(run) {
+            let current = getCurrentInningsData();
+
+            if (!current.activePlayers.striker || !current.activePlayers.bowler) {
+                alert('প্রথমে স্ট্রাইকার ও বোলার সিলেক্ট করুন!');
+                return;
+            }
+
+            if (checkMatchActive()) {
+                if (run === 4 || run === 6) {
+                    showBoundaryAnimation(run);
+                }
+
+                current.activePlayers.striker.runs += run;
+                current.activePlayers.striker.balls += 1;
+                if (run === 4) current.activePlayers.striker.fours += 1;
+                if (run === 6) current.activePlayers.striker.sixes += 1;
+
+                current.activePlayers.bowler.runs += run;
+                current.activePlayers.bowler.balls += 1;
+
+                current.runs += run;
+                current.balls += 1;
+
+                if (run % 2 === 1) {
+                    swapStrike();
+                }
+
+                checkOverComplete();
+                updateDisplay();
+                updatePlayerDisplay();
+                checkMatchEnd();
+            }
+        }
+
+        function addWicket() {
+            let current = getCurrentInningsData();
+
+            if (!current.activePlayers.striker || !current.activePlayers.bowler) {
+                alert('প্রথম��� স্ট্রাইকার ও বোলার সিলেক্ট করুন!');
+                return;
+            }
+
+            if (checkMatchActive()) {
+                current.wickets += 1;
+                current.balls += 1;
+
+                current.activePlayers.bowler.wickets += 1;
+                current.activePlayers.bowler.balls += 1;
+
+                current.activePlayers.striker = null;
+
+                checkOverComplete();
+                updateDisplay();
+                updatePlayerDisplay();
+                checkMatchEnd();
+            }
+        }
+
+        function addWide() {
+            let current = getCurrentInningsData();
+
+            if (!current.activePlayers.bowler) {
+                alert('প্রথমে বোলার সিলেক্ট করুন!');
+                return;
+            }
+
+            if (checkMatchActive()) {
+                current.runs += 1;
+                current.activePlayers.bowler.runs += 1;
+                updateDisplay();
+                updatePlayerDisplay();
+            }
+        }
+
+        function addNoBall() {
+            let current = getCurrentInningsData();
+
+            if (!current.activePlayers.bowler) {
+                alert('প্রথমে বো��ার সিলেক্ট করুন!');
+                return;
+            }
+
+            if (checkMatchActive()) {
+                current.runs += 1;
+                current.activePlayers.bowler.runs += 1;
+                updateDisplay();
+                updatePlayerDisplay();
+            }
+        }
+
+        function swapStrike() {
+            let current = getCurrentInningsData();
+            let temp = current.activePlayers.striker;
+            current.activePlayers.striker = current.activePlayers.nonStriker;
+            current.activePlayers.nonStriker = temp;
+        }
+
+        function checkOverComplete() {
+            let current = getCurrentInningsData();
+
+            if (current.balls === 6) {
+                current.overs = current.overs + 1;
+                current.balls = 0;
+                swapStrike();
+            }
+        }
+
+        function checkMatchActive() {
+            let current = getCurrentInningsData();
+
+            if (current.overs >= totalOvers) {
+                alert((currentInnings === 1 ? '১ম' : '২য়') + ' ইনিংস শেষ! ১২ ওভার সম্পন্ন হয়েছে।');
+                return false;
+            }
+            if (current.wickets >= 10) {
+                alert((currentInnings === 1 ? '১ম' : '২য়') + ' ইনিংস শেষ! ১০ উইকেট পড়েছে।');
+                return false;
+            }
+            if (currentInnings === 2 && current.runs > match.innings1.runs) {
+                return false;
+            }
+            return true;
+        }
+
+        function updateDisplay() {
+            let current = getCurrentInningsData();
+
+            document.getElementById('bdScore').innerHTML = current.runs + '/' + current.wickets;
+            let oversDisplay = current.overs + '.' + current.balls;
+            document.getElementById('bdOvers').innerHTML = oversDisplay + ' ওভার';
+            document.getElementById('currentTeamName').innerHTML = 'JOY BANGLA - ' + (currentInnings === 1 ? '১ম' : '২য়') + ' ইনিংস';
+
+            let ballsLeft = 6 - current.balls;
+            let oversLeft = totalOvers - current.overs;
+            document.getElementById('ballCount').innerHTML = 'বল: ' + current.balls + '/৬ (বাকি ' + ballsLeft + ' বল) | বাকি ওভার: ' + oversLeft;
+
+            document.getElementById('firstInningsScore').innerHTML = match.innings1.runs + '/' + match.innings1.wickets;
+            document.getElementById('secondInningsScore').innerHTML = match.innings2.runs + '/' + match.innings2.wickets;
+
+            let targetDiv = document.getElementById('targetInfo');
+            if (currentInnings === 2) {
+                let target = match.innings1.runs + 1;
+                let needed = target - current.runs;
+                let totalBallsLeft = (totalOvers - current.overs) * 6 - current.balls;
+                targetDiv.innerHTML = '🎯 টার্গেট: ' + target + ' | দরকার: ' + needed + ' রান | বাকি বল: ' + totalBallsLeft;
+                targetDiv.classList.add('show');
+
+                if (current.runs >= target) {
+                    targetDiv.innerHTML = '🎉 দ্বিতীয় ইনিংস জিতেছে!';
+                    targetDiv.style.background = 'linear-gradient(135deg, #27ae60, #2ecc71)';
+                    targetDiv.style.color = 'white';
+                }
+            } else {
+                targetDiv.classList.remove('show');
+            }
+        }
+
+        function checkMatchEnd() {
+            let current = getCurrentInningsData();
+
+            if (currentInnings === 2 && current.runs > match.innings1.runs) {
+                let winBy = 10 - current.wickets;
+                alert('🎉 দ্বিতীয় ইনিংস ' + winBy + ' উইকেটে জয়ী!');
+                updateDisplay();
+                return;
+            }
+
+            if (current.overs === totalOvers || current.wickets === 10) {
+                let msg = (currentInnings === 1 ? '১ম' : '২য়') + ' ইনিংস শেষ!';
+                alert(msg);
+
+                if (currentInnings === 1) {
+                    if (confirm('প্রথম ইনিংস শেষ। দ্বিতীয় ইনিংস শুরু করবেন?')) {
+                        startNextInnings();
+                    }
+                } else {
+                    let diff = match.innings1.runs - match.innings2.runs;
+                    if (diff > 0) {
+                        alert('🏆 প্রথম ইনিংস ' + diff + ' রানে জয়ী!');
+                    } else if (diff === 0) {
+                        alert('🤝 ম্যাচ টাই!');
+                    }
+                }
+            }
+        }
+
+        function resetOver() {
+            let current = getCurrentInningsData();
+
+            if (current.balls > 0) {
+                current.overs = current.overs + 1;
+                current.balls = 0;
+                swapStrike();
+                updateDisplay();
+            }
+        }
+
+        function switchInnings(innings) {
+            if (innings === 1 || innings === 2) {
+                currentInnings = innings;
+                document.getElementById('innings1Btn').classList.toggle('active', innings === 1);
+                document.getElementById('innings2Btn').classList.toggle('active', innings === 2);
+                updateDisplay();
+                updatePlayerDisplay();
+            }
+        }
+
+        function startNextInnings() {
+            if (currentInnings === 1) {
+                currentInnings = 2;
+                document.getElementById('innings1Btn').classList.remove('active');
+                document.getElementById('innings2Btn').classList.add('active');
+
+                alert('দ্বিতীয় ইনিংস শুরু হচ্ছে! টার্গেট: ' + (match.innings1.runs + 1) + ' রান');
+
+                if (match.innings2.players.batsmen.length === 0) {
+                    match.innings1.players.batsmen.forEach(function(p) {
+                        match.innings2.players.batsmen.push({
+                            id: Date.now() + Math.random(),
+                            name: p.name,
+                            runs: 0,
+                            balls: 0,
+                            fours: 0,
+                            sixes: 0,
+                            isActive: false
+                        });
+                    });
+
+                    match.innings1.players.bowlers.forEach(function(p) {
+                        match.innings2.players.bowlers.push({
+                            id: Date.now() + Math.random(),
+                            name: p.name,
+                            overs: 0,
+                            runs: 0,
+                            wickets: 0,
+                            balls: 0,
+                            maidens: 0,
+                            isActive: false
+                        });
+                    });
+                }
+
+                updateDisplay();
+                updatePlayerDisplay();
+            } else {
+                alert('ম্যাচ ইতিমধ্যে শেষ!');
+            }
+        }
+
+        function resetMatch() {
+            if (!confirm('সত্যিই নতুন ম্যাচ শুরু করতে চান?')) return;
+
+            match = {
+                innings1: {
+                    runs: 0, wickets: 0, balls: 0, overs: 0,
+                    players: { batsmen: [], bowlers: [] },
+                    activePlayers: { striker: null, nonStriker: null, bowler: null }
+                },
+                innings2: {
+                    runs: 0, wickets: 0, balls: 0, overs: 0,
+                    players: { batsmen: [], bowlers: [] },
+                    activePlayers: { striker: null, nonStriker: null, bowler: null }
+                }
+            };
+
+            currentInnings = 1;
+            document.getElementById('innings1Btn').classList.add('active');
+            document.getElementById('innings2Btn').classList.remove('active');
+
+            let targetDiv = document.getElementById('targetInfo');
+            targetDiv.classList.remove('show');
+            targetDiv.style.background = '';
+            targetDiv.style.color = '';
+
+            updateDisplay();
+            updatePlayerDisplay();
+        }
+
+        function togglePlayers() {
+            let content = document.getElementById('playersContent');
+            let arrow = document.getElementById('playerArrow');
+            content.classList.toggle('show');
+            arrow.classList.toggle('rotate');
+        }
+    </script>
+</body>
+</html>
